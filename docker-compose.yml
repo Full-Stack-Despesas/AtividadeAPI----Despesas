@@ -42,6 +42,23 @@ services:
     networks:
       - despesas-net
 
+  web:
+    # Front-end React (repositório irmão FrontendDespesas): build com Vite + nginx
+    build:
+      context: ../FrontendDespesas
+      args:
+        # O navegador chama as URLs abaixo, por isso usam localhost e não o nome do serviço
+        VITE_API_URL: http://localhost:3000/api/v2
+        VITE_FUNCTION_URL: ${VITE_FUNCTION_URL:-https://func-despesas-25558.azurewebsites.net/api}
+    container_name: despesas-web
+    restart: unless-stopped
+    # Sem depends_on de propósito: o front é estático e continua no ar se a API cair
+    ports:
+      # 5173 é a origem liberada no CORS da Azure Function
+      - "5173:80"
+    networks:
+      - despesas-net
+
 volumes:
   db_data:
 
